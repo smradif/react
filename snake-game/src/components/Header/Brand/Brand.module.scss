@@ -1,0 +1,22 @@
+.brand {
+    color: #f7f7ff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+
+    span {
+        text-transform: uppercase;
+    }
+}
+
+.brand span:last-child {
+    color: var(--color-mint);
+}
+
+.brandMark {
+    color: var(--color-mint);
+    font-size: 20px;
+    margin-right: 8px;
+    vertical-align: -2px;
+}

@@ -1,0 +1,75 @@
+@use '../../../styles/mixins';
+
+.intro {
+    padding-bottom: 28px;
+
+    h1 {
+        font-size: clamp(42px, 5.2vw, 68px);
+        line-height: .99;
+        letter-spacing: -3.8px;
+        margin: 0;
+        font-weight: 700;
+
+        span {
+            color: var(--color-mint);
+        }
+    }
+
+    @media (max-width: 850px) {
+        padding: 0;
+        text-align: center;
+
+        h1 {
+            font-size: clamp(42px, 8vw, 58px);
+        }
+    }
+}
+
+.introCopy {
+    max-width: 330px;
+    color: var(--color-muted);
+    font-size: 15px;
+    line-height: 1.75;
+    margin: 24px 0 30px;
+
+    @media (max-width: 850px) {
+        margin: 14px auto 17px;
+    }
+}
+
+.eyebrow {
+    @include mixins.panel-text;
+    color: var(--color-mint);
+    font-size: 10px;
+    margin: 0 0 22px;
+}
+
+.keycap {
+    width: 27px;
+    height: 27px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #383c5b;
+    border-radius: 6px;
+    background: #171a30;
+    color: #c7cbe0;
+    font-size: 13px;
+    box-shadow: 0 3px 0 #0d1021;
+}
+
+.hintLabel {
+    color: var(--color-muted);
+    font-size: 11px;
+    margin-left: 7px;
+}
+
+.controlHint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    @media (max-width: 850px) {
+        justify-content: center;
+    }
+}
+

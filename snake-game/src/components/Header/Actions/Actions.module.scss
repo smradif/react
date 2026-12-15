@@ -1,0 +1,29 @@
+@use '../../../styles/mixins';
+
+.topbarTag {
+    @include mixins.panel-text;
+    color: var(--color-muted);
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    @media (max-width: 520px) {
+        font-size: 8px;
+    }
+}
+
+.headerActions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.liveDot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-mint);
+    box-shadow: 0 0 12px var(--color-mint);
+    display: inline-block;
+}

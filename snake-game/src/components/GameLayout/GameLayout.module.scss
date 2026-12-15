@@ -1,0 +1,22 @@
+.gameLayout {
+    position: relative;
+    z-index: 1;
+    max-width: 1160px;
+    margin: clamp(46px, 8vh, 92px) auto 55px;
+    display: grid;
+    grid-template-columns: minmax(240px, .8fr) minmax(400px, 1.2fr);
+    align-items: center;
+    gap: clamp(38px, 7vw, 100px);
+
+    @media (max-width: 850px) {
+        grid-template-columns: 1fr;
+        max-width: 590px;
+        margin-top: 48px;
+        gap: 25px;
+    }
+
+    @media (max-width: 520px) {
+        margin-top: 38px;
+        gap: 20px;
+    }
+}

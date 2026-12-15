@@ -1,0 +1,62 @@
+@use '../../../../styles/mixins.scss';
+
+.panelBottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 17px 2px 2px;
+
+    @media (max-width: 520px) {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+.settings {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    @media (max-width: 520px) {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+.selectWrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    >span {
+        @include mixins.panel-text;
+        color: #777f9f;
+        font-size: 8px;
+    }
+
+    // select {
+    //     appearance: none;
+    //     min-width: 67px;
+    //     border: 1px solid #343957;
+    //     border-radius: 6px;
+    //     padding: 7px 22px 7px 8px;
+    //     color: #e1e4f4;
+    //     background: #171b32;
+    //     font-family: 'DM Mono', monospace;
+    //     font-size: 9px;
+    //     cursor: pointer;
+    // }
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    @media (max-width: 520px) {
+        width: 100%;
+        justify-content: space-between;
+    }
+}

@@ -1,0 +1,21 @@
+.ambient {
+    position: absolute;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: .12;
+    pointer-events: none;
+}
+
+.ambientOne {
+    background: var(--color-mint);
+    top: 20%;
+    left: -220px;
+}
+
+.ambientTwo {
+    background: var(--color-purple);
+    right: -220px;
+    bottom: 5%;
+}

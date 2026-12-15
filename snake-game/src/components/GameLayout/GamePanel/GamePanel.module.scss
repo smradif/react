@@ -1,0 +1,19 @@
+.gamePanel {
+    width: 100%;
+    max-width: 590px;
+    justify-self: end;
+    padding: 19px;
+    border: 1px solid rgba(166, 174, 255, .15);
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgba(27, 30, 58, .94), rgba(13, 16, 34, .96));
+    box-shadow: 0 28px 90px rgba(0, 0, 0, .4), inset 0 1px rgba(255, 255, 255, .04);
+
+    @media (max-width: 850px) {
+        justify-self: center;
+    }
+
+    @media (max-width: 520px) {
+        padding: 12px;
+        border-radius: 16px;
+    }
+}

@@ -1,0 +1,52 @@
+@use '../../../../../styles/mixins';
+
+.gameOverlay {
+    position: absolute;
+    inset: 9px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border-radius: 5px;
+    padding: 20px;
+    background: rgba(8, 11, 25, .82);
+    backdrop-filter: blur(7px);
+
+    h2 {
+        font-size: clamp(24px, 4vw, 34px);
+        letter-spacing: -1px;
+        margin: 0;
+    }
+
+    &>p:not(.overlayKicker) {
+        color: #a1a7c1;
+        font-size: 12px;
+        margin: 8px 0 19px;
+    }
+
+    @media (max-width: 520px) {
+        inset: 6px;
+    }
+}
+
+.overlayOrb {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(105, 245, 189, .35);
+    border-radius: 14px;
+    color: var(--color-mint);
+    background: rgba(105, 245, 189, .09);
+    font-size: 21px;
+    box-shadow: 0 0 25px rgba(105, 245, 189, .1);
+}
+
+.overlayKicker {
+    color: var(--color-mint);
+    font-size: 8px;
+    margin: 15px 0 8px;
+     @include mixins.panel-text;
+}

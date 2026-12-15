@@ -1,0 +1,27 @@
+.mobilePad {
+    display: none;
+
+    @media (max-width: 520px) {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        margin-top: 14px;
+
+        >div {
+            display: flex;
+            gap: 5px;
+        }
+
+        button {
+            width: 43px;
+            height: 35px;
+            border: 1px solid #39405e;
+            border-radius: 8px;
+            color: var(--color-mint);
+            background: #1a203a;
+            font-size: 18px;
+            cursor: pointer;
+        }
+    }
+}

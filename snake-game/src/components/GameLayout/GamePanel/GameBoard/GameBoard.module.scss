@@ -1,0 +1,51 @@
+.boardFrame {
+    --frame: #6b6d9a;
+    position: relative;
+    padding: 9px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #45496f, #252a49 55%, #48436f);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 0 28px rgba(119, 111, 255, .12);
+    transition: box-shadow .18s, background .18s;
+
+    &.edgeWarning {
+        background: linear-gradient(135deg, #ffb35c, #ff547f, #ffb35c);
+        animation: edge-warning .65s ease-in-out infinite;
+        box-shadow: 0 0 16px rgba(255, 100, 115, .65), 0 0 36px rgba(255, 80, 120, .35);
+    }
+
+    &.edgeDanger {
+        background: linear-gradient(135deg, #ff315d, #ffae58, #ff315d);
+        animation: edge-danger .3s ease-in-out infinite;
+        box-shadow: 0 0 22px rgba(255, 40, 85, .95), 0 0 55px rgba(255, 40, 85, .55);
+    }
+
+    @media (max-width: 520px) {
+        padding: 6px;
+    }
+}
+
+.board {
+  --grid-size: 16;
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-size), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--grid-size), minmax(0, 1fr));
+  overflow: hidden;
+  border-radius: 5px;
+  background: #171b35;
+  user-select: none;
+}
+
+
+@keyframes edge-warning {
+    50% {
+        filter: brightness(1.55);
+    }
+}
+
+@keyframes edge-danger {
+    50% {
+        filter: brightness(2);
+    }
+}

@@ -1,0 +1,1 @@
+export { GamePad } from './GamePad';

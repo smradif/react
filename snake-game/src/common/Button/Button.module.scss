@@ -1,0 +1,54 @@
+@use '../../styles/mixins';
+
+.button {
+    @include mixins.panel-text;
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 15px;
+    cursor: pointer;
+    font-size: 9px;
+    font-weight: 500;
+    transition: transform .15s, box-shadow .15s, background .15s;
+
+    &:hover {
+        transform: translateY(-2px);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-mint);
+        outline-offset: 4px;
+    }
+
+    & span {
+        margin-left: 9px;
+        font-size: 14px;
+    }
+}
+
+.iconButton {
+    border: 1px solid #343957;
+    background: #171b32;
+    color: var(--color-mint);
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 17px;
+    padding: 0;
+}
+
+.primaryButton {
+    color: #071a1a;
+    background: linear-gradient(110deg, var(--color-mint), var(--color-cyan));
+    box-shadow: 0 5px 18px rgba(75, 235, 190, .17);
+
+    &:hover {
+        box-shadow: 0 7px 24px rgba(75, 235, 190, .32);
+    }
+}
+
+.ghostButton {
+    color: #b7bdd6;
+    border: 1px solid #383d5e;
+    background: #1b203b;
+}
