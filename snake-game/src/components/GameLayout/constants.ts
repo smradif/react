@@ -21,6 +21,7 @@ export const SpeadOptions = (t: (value: string) => string) => [
   { text: t('chill'), value: 'chill' },
   { text: t('classic'), value: 'normal' },
   { text: t('turbo'), value: 'fast' },
+  { text: t('crawling'), value: 'slow' }
 ];
 
 export const LanguageOptions = (t: (value: string) => string) => [
@@ -28,4 +29,4 @@ export const LanguageOptions = (t: (value: string) => string) => [
   { text: t('french'), value: 'fr' },
 ];
 
-export const delays: Record<Speed, number> = { chill: 190, normal: 125, fast: 82 };
+export const delays: Record<Speed, number> = { chill: 190, normal: 125, fast: 82, slow: -1 };

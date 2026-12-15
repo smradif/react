@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Cell, GameStatus, Point, Speed } from '../types';
 import { opposite, randomFood, same } from '../utils';
 import { useGameProviderHelper } from './useGameProviderHelper';
-import { delays } from '../constants';
+import { delays, DIRECTIONS } from '../constants';
 
 type GameContextProps = {
   size: number;
@@ -21,6 +21,7 @@ type GameContextProps = {
   reset: (nextSize?: number) => void;
   changeSize: (value: string) => void;
   turn: (point?: Point) => void;
+  getStatus: () => GameStatus;
 };
 
 const initialSnake = (size: number): Point[] => {
@@ -41,7 +42,7 @@ export const GameProvider: React.FC<PropsWithChildren> = ({ children }) => {
   const [snake, setSnake] = useState<Point[]>(() => initialSnake(16));
   const [food, setFood] = useState<Point | null>(() => randomFood(16, initialSnake(16)));
   const [direction, setDirection] = useState<Point>({ x: 1, y: 0 });
-  const { playTone } = useGameProviderHelper({ sound });
+  const { playTone, getStatus } = useGameProviderHelper({ sound, status });
 
   const queuedDirection = useRef(direction);
 
@@ -66,11 +67,19 @@ export const GameProvider: React.FC<PropsWithChildren> = ({ children }) => {
     setStatus('ready');
   }, [size]);
 
+  const manualPlay = () => {
+    if (status !== 'playing') return;
+    const dir = queuedDirection.current;
+    setDirection(dir);
+    setSnakePoistion(dir);
+  }
+
   const turn = useCallback((next: Point | undefined) => {
     if (!next || opposite(next, queuedDirection.current)) return;
     queuedDirection.current = next;
+    if (speed === 'slow') manualPlay();
     if (status === 'ready') setStatus('playing');
-  }, [status]);
+  }, [status, food, direction, speed]);
 
   const setGameScore = useCallback(() => {
     setScore((value) => {
@@ -84,32 +93,37 @@ export const GameProvider: React.FC<PropsWithChildren> = ({ children }) => {
     });
   }, [best, score]);
 
+  const getSnakeState = (currentSnake: Point[], dir: Point) => {
+    const currentHead = currentSnake[0]!;
+    const head = { x: currentHead.x + dir.x, y: currentHead.y + dir.y };
+    const isEating = food && same(head, food);
+    const bodyToCheck = isEating ? currentSnake : currentSnake.slice(0, -1);
+    const hitWall = head.x < 0 || head.y < 0 || head.x >= size || head.y >= size;
+    const hitSelf = bodyToCheck.some((part) => same(part, head));
+    return { head, isEating, hitWall, hitSelf }
+  }
+
   const setSnakePoistion = useCallback((dir: Point) => {
-    setSnake((current) => {
-      const currentHead = current[0]!;
-      const head = { x: currentHead.x + dir.x, y: currentHead.y + dir.y };
-      const eating = food && same(head, food);
-      const bodyToCheck = eating ? current : current.slice(0, -1);
-      const hitWall = head.x < 0 || head.y < 0 || head.x >= size || head.y >= size;
-      const hitSelf = bodyToCheck.some((part) => same(part, head));
+    setSnake((currentSnake) => {
+      const { head, isEating, hitWall, hitSelf } = getSnakeState(currentSnake, dir);
       if (hitWall || hitSelf) {
         setStatus('over');
         playTone(125, 0.24);
-        return current;
+        return currentSnake;
       }
-      const next = [head, ...current];
-      if (!eating) next.pop();
-      else {
+      const next = [head, ...currentSnake];
+      if (isEating) {
         setGameScore();
         playTone(760, 0.08);
         setFood(randomFood(size, next));
       }
+      next.pop();
       return next;
     })
-  }, [direction]);
+  }, [direction, food]);
 
   useEffect(() => {
-    if (status !== 'playing') return undefined;
+    if (status !== 'playing' || speed === 'slow') return;
     const timer = window.setInterval(() => {
       const dir = queuedDirection.current;
       setDirection(dir);
@@ -117,6 +131,24 @@ export const GameProvider: React.FC<PropsWithChildren> = ({ children }) => {
     }, delays[speed]);
     return () => window.clearInterval(timer);
   }, [status, size, speed, food]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      event.preventDefault();
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      if (DIRECTIONS[key]) {
+        turn(DIRECTIONS[key]);
+      } else if (key === ' ' || key === 'Escape') {
+        setStatus(getStatus());
+      } else if (key.toLowerCase() === 'r') {
+        reset();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [reset, turn]);
+
+
 
   const value = useMemo<GameContextProps>(() => ({
     size,
@@ -138,6 +170,7 @@ export const GameProvider: React.FC<PropsWithChildren> = ({ children }) => {
     changeSize,
     cells,
     turn,
+    getStatus
 
   }), [size, speed, status, score, sound, best, snake, food, direction, cells]);
 

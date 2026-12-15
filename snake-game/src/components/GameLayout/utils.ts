@@ -13,3 +13,4 @@ export const same = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
 
 export const opposite = (a: Point, b: Point) => a.x + b.x === 0 && a.y + b.y === 0;
 
+

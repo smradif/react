@@ -8,10 +8,10 @@ interface Props {
     children: string | ReactNode;
     title: string;
 }
-export const Button: React.FC<PropsWithChildren<Props>> = ({ type, children, onClick }) => {
+export const Button: React.FC<PropsWithChildren<Props>> = ({ type, children, onClick, title }) => {
     return <button className={classname(styles.button, {
         [String(styles.iconButton)]: type === 'icon',
         [String(styles.primaryButton)]: type === 'primary',
         [String(styles.ghostButton)]: type === 'ghost'
-    })} onClick={onClick}>{children}</button>
+    })} onClick={onClick} title={title}>{children}</button>
 }

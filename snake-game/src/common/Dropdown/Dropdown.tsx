@@ -5,18 +5,28 @@ interface OptionProp {
     text: string;
     value: string;
 }
-interface Props {
+interface Props<T> {
     name: string;
-    value: string | number | readonly string[] | undefined;
+    value: string | number | readonly string[];
     options: OptionProp[];
-    onChange: (e: React.ChangeEvent<HTMLSelectElement, HTMLSelectElement>) => void;
+    onChange: (value: T) => void;
     title: string;
     className?: string | undefined;
 }
-export const Dropdown: React.FC<Props> = ({ name, value, options, onChange, title, className = '' }) => {
+
+export const Dropdown = <T,>({ name, value, options, onChange, title, className = '' }: Props<T>) => {
     return (
-        <select name={name} value={value} onChange={onChange} title={title} aria-label={title} className={classNames(styles.dropdown, className)}>
-            {options.map(op => (<option value={op.value}>{op.text}</option>))}
+        <select
+            name={name}
+            value={value}
+            onChange={(e) => onChange(e.target.value as T)}
+            title={title}
+            aria-label={title}
+            className={classNames(styles.dropdown, className)}
+        >
+            {options.map(op => (
+                <option key={op.value} value={op.value}>{op.text}</option>
+            ))}
         </select>
     );
 }

@@ -2,27 +2,35 @@ import { useCallback } from 'react';
 import { Button } from '../../../../../common/Button/Button';
 import { useLanguage } from '../../../../../i18n/LanguageProvider';
 import { useGame } from '../../../GameProvider/GameProvider';
+import { useGameOverlay } from './useGameOverlay';
 import styles from './GameOverlay.module.scss';
 
-export const GameOverlay = () => {
-    const { t } = useLanguage();
-    const { status, score, setStatus, reset } = useGame();
+interface Props {
+    visible: boolean;
+}
+
+export const GameOverlay: React.FC<Props> = ({ visible }) => {
+    const { status, setStatus, reset } = useGame();
+    const { icon, header1, header2, header3, actionText } = useGameOverlay();
 
     const handleStatusClick = useCallback(() => {
         reset();
         setStatus('playing')
     }, [status])
 
+    if (!visible) {
+        return null;
+    }
     return (
-        <div className={styles.gameOverlay}>
-            <div className={styles.overlayOrb}>{status === 'over' ? '✕' : status === 'paused' ? 'Ⅱ' : '↗'}</div>
-            <p className={styles.overlayKicker}>{status === 'over' ? t('runComplete') : status === 'paused' ? t('takeABreak') : t('readyWhenYouAre')}</p>
-            <h2>{status === 'over' ? t('gameOverTitle') : status === 'paused' ? t('pausedTitle') : t('letsPlay')}</h2>
-            <p>{status === 'over' ? t('scorePoints', { score }) : status === 'paused' ? t('runWaiting') : t('pressStart')}</p>
+        <div className={styles.gameOverlay} data-testid="gameoverlay-testid">
+            <div className={styles.overlayOrb}>{icon}</div>
+            <p className={styles.overlayKicker}>{header1}</p>
+            <h2>{header2}</h2>
+            <p>{header3}</p>
             <Button
                 type='primary'
-                title={status === 'over' ? t('playAgain') : status === 'paused' ? t('resumeGame') : t('startGame')}
-                onClick={handleStatusClick}>{status === 'over' ? t('playAgain') : status === 'paused' ? t('resumeGame') : t('startGame')} ↗</Button>
+                title={actionText}
+                onClick={handleStatusClick}>{actionText} ↗</Button>
         </div>
     )
 }

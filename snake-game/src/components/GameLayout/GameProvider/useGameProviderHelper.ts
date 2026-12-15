@@ -1,10 +1,12 @@
 import { useCallback, useRef } from "react";
+import type { GameStatus } from "../types";
 
 interface Props {
     sound: boolean;
+    status: GameStatus
 }
 
-export const useGameProviderHelper = ({ sound }: Props) => {
+export const useGameProviderHelper = ({ sound, status }: Props) => {
     const audioRef = useRef<AudioContext | null>(null);
     const playTone = useCallback((frequency = 520, duration = 0.07) => {
         if (!sound) return;
@@ -29,7 +31,20 @@ export const useGameProviderHelper = ({ sound }: Props) => {
         } catch { /* Audio is an optional enhancement. */ }
     }, [sound]);
 
+    const getStatus = useCallback(() => {
+        switch (status) {
+            case 'playing':
+                return 'paused';
+            case 'paused':
+            case 'ready':
+                return 'playing';
+            default:
+                return status;
+        }
+    }, [status]);
+
     return {
-        playTone
+        playTone,
+        getStatus
     }
 }
