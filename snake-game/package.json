@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "lint": "eslint src",
     "test": "vitest run",
+    "test:integration": "vitest run src/integration",
     "coverage": "vitest run --coverage",
     "preview": "vite preview"
   },
