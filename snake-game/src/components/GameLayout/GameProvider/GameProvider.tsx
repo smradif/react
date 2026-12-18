@@ -3,6 +3,7 @@ import type { Cell, GameStatus, Point, Speed } from '../types';
 import { opposite, randomFood, same } from '../utils';
 import { useGameProviderHelper } from './useGameProviderHelper';
 import { delays, DIRECTIONS } from '../constants';
+import { getStatsService } from '../../../services/statsService';
 
 type GameContextProps = {
   size: number;
@@ -24,6 +25,8 @@ type GameContextProps = {
   getStatus: () => GameStatus;
 };
 
+const statsService = getStatsService();
+
 const initialSnake = (size: number): Point[] => {
   const y = Math.floor(size / 2);
   const x = Math.max(2, Math.floor(size / 2));
@@ -37,7 +40,7 @@ export const GameProvider: React.FC<PropsWithChildren> = ({ children }) => {
   const [speed, setSpeed] = useState<Speed>('normal');
   const [status, setStatus] = useState<GameStatus>('ready');
   const [score, setScore] = useState(0);
-  const [best, setBest] = useState(() => Number(localStorage.getItem('neon-snake-best') || 0));
+  const [best, setBest] = useState(0);
   const [sound, setSound] = useState(false);
   const [snake, setSnake] = useState<Point[]>(() => initialSnake(16));
   const [food, setFood] = useState<Point | null>(() => randomFood(16, initialSnake(16)));
@@ -45,6 +48,15 @@ export const GameProvider: React.FC<PropsWithChildren> = ({ children }) => {
   const { playTone, getStatus } = useGameProviderHelper({ sound, status });
 
   const queuedDirection = useRef(direction);
+
+  const setInitialBestScore = async () => {
+    try {
+      const best = await statsService.getItem<number>('neon-snake-best');
+      setBest(Number(best));
+    } catch {
+      setBest(0);
+    }
+  }
 
   const cells = useMemo<Cell[]>(() => Array.from({ length: size * size }, (_, index) => ({
     x: index % size, y: Math.floor(index / size), index,
@@ -74,6 +86,9 @@ export const GameProvider: React.FC<PropsWithChildren> = ({ children }) => {
     setSnakePoistion(dir);
   }
 
+  useEffect(() => {
+    setInitialBestScore();
+  }, [])
   const turn = useCallback((next: Point | undefined) => {
     if (!next || opposite(next, queuedDirection.current)) return;
     queuedDirection.current = next;
@@ -86,7 +101,7 @@ export const GameProvider: React.FC<PropsWithChildren> = ({ children }) => {
       const updated = value + 10;
       setBest((old) => {
         const nextBest = Math.max(old, updated);
-        localStorage.setItem('neon-snake-best', String(nextBest));
+        statsService.setItem('neon-snake-best', nextBest);
         return nextBest;
       });
       return updated;

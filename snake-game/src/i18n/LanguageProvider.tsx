@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Language, TranslationKey } from './types';
+import { getStatsService } from '../services/statsService';
 
 type TranslationValues = Record<string, string | number>;
 interface TranslationData {
@@ -8,50 +9,87 @@ interface TranslationData {
 }
 
 type LanguageContextValue = {
-  language: Language;
+  language: Language | undefined;
   setLanguage: (language: Language) => void;
   t: (key: TranslationKey, values?: TranslationValues) => string;
 };
+
+const statsService = getStatsService();
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 const getInitialLanguage = (): Language => {
   const storedLanguage = localStorage.getItem('neon-snake-language');
   if (storedLanguage === 'en' || storedLanguage === 'fr') return storedLanguage;
-  return navigator.language.toLowerCase().startsWith('fr') ? 'fr' : 'en';
+
+  try {
+    const parsedLanguage = JSON.parse(storedLanguage ?? '') as unknown;
+    if (parsedLanguage === 'en' || parsedLanguage === 'fr') return parsedLanguage;
+  } catch {
+    // Invalid stored values fall back to the browser language.
+  }
+
+  if (typeof navigator !== 'undefined') {
+    const browserLanguage = navigator.language.toLowerCase().split('-')[0];
+    if (browserLanguage === 'en' || browserLanguage === 'fr') return browserLanguage;
+  }
+  return 'en';
 };
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [language, setLanguage] = useState<Language>(getInitialLanguage);
+  const [language, setLanguage] = useState<Language | undefined>(getInitialLanguage);
   const [translations, setTranslations] = useState<TranslationData | null>(null);
   const [error, setError] = useState<Error | null>(null);
 
+  const setInitialLanguage = async () => {
+    try {
+      const storedLanguage = await statsService.getItem<Language>('neon-snake-language');
+      if (storedLanguage === 'en' || storedLanguage === 'fr') {
+        setLanguage(storedLanguage);
+        return;
+      }
+    } catch {
+      // The synchronous initializer above already handles invalid or missing storage.
+    }
+  };
+
+  const getTranslations = async (language: Language) => {
+    try {
+      const response = await fetch(`/locales/${language}.json`);
+      if (!response.ok) {
+        throw new Error(`Failed to load ${language} translations (${response.status})`);
+      }
+
+      let data: unknown;
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error(`Invalid ${language} translation file`);
+      }
+      if (!isTranslation(data)) {
+        throw new Error(`Invalid ${language} translation file`);
+      }
+
+      setTranslations(data);
+      setError(null);
+    } catch (error: unknown) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      setError(error instanceof Error ? error : new Error('Failed to load translations'));
+    }
+  }
+
   useEffect(() => {
-    document.documentElement.lang = language;
-    localStorage.setItem('neon-snake-language', language);
+    if (language) {
+      document.documentElement.lang = language;
+      statsService.setItem('neon-snake-language', language);
+    } else {
+      setInitialLanguage();
+    }
   }, [language]);
 
   useEffect(() => {
-    const controller = new AbortController();
-
-    fetch(`/locales/${language}.json`, { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(`Failed to load ${language} translations (${response.status})`);
-        }
-        const data: unknown = await response.json();
-        if (!isTranslation(data)) {
-          throw new Error(`Invalid ${language} translation file`);
-        }
-        setTranslations(data);
-        setError(null);
-      })
-      .catch((cause: unknown) => {
-        if (cause instanceof DOMException && cause.name === 'AbortError') return;
-        setError(cause instanceof Error ? cause : new Error('Failed to load translations'));
-      });
-
-    return () => controller.abort();
+    if (language)
+      getTranslations(language);
   }, [language]);
 
   const value = useMemo<LanguageContextValue>(() => ({

@@ -6,7 +6,9 @@ import { LanguageOptions } from '../../../GameLayout/constants';
 
 export const LanguageSelector: React.FC = () => {
     const { language, setLanguage, t } = useLanguage();
-    return (
-        <Dropdown name="language-selector" value={language} onChange={setLanguage} title={t('language')} options={LanguageOptions(t)} className={styles.languageSelect}></Dropdown>
-    )
+    if (language) {
+        return (
+            <Dropdown name="language-selector" value={language} onChange={setLanguage} title={t('language')} options={LanguageOptions(t)} className={styles.languageSelect}></Dropdown>
+        )
+    } return null;
 }
